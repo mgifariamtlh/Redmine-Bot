@@ -72,7 +72,7 @@
                     <div class="stat-tile dark">
                         <div class="stat-ico"><i class="fa-solid fa-briefcase"></i></div>
                         <div class="stat-val">{{ $stats['tasks_today'] }}</div>
-                        <div class="stat-lbl">Task Hari Ini</div>
+                        <div class="stat-lbl">Deploy Hari Ini</div>
                         <a href="{{ route('deployments.index') }}" class="stat-arrow text-dark"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
                     </div>
                 </div>
@@ -174,7 +174,7 @@
                     </div>
                     <div class="mt-3">
                         <div class="d-flex justify-content-between small mb-1">
-                            <span class="text-muted">Progress task hari ini</span><strong>{{ $pct }}%</strong>
+                            <span class="text-muted">Deploy task hari ini</span><strong>{{ $pct }}%</strong>
                         </div>
                         <div class="progress" style="height:8px;background:#ececec" role="progressbar" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100">
                             <div class="progress-bar" @style(['width: ' . $pct . '%', 'background:#0b0b0b', 'border-radius:999px'])></div>

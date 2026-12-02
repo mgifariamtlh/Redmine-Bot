@@ -112,10 +112,8 @@ class RedmineService
      */
     private function resolveStatusIds(PendingRequest $client): array
     {
-        $json = $this->get($client, '/issue_statuses.json');
-
         $ids = [];
-        foreach ($json['issue_statuses'] ?? [] as $s) {
+        foreach ($this->issueStatuses($client) as $s) {
             $slug = Str::slug($s['name']);
             if (in_array($slug, Deployment::STATUSES, true)) {
                 $ids[(int) $s['id']] = $slug;
@@ -266,8 +264,7 @@ class RedmineService
      */
     private function statusIds(PendingRequest $client, callable $match): array
     {
-        $key = 'redmine.issue_statuses.'.md5((string) Setting::get('redmine_base_url'));
-        $statuses = Cache::remember($key, 3600, fn () => $this->get($client, '/issue_statuses.json')['issue_statuses'] ?? []);
+        $statuses = $this->issueStatuses($client);
 
         $ids = array_values(array_map(fn ($s) => (int) $s['id'], array_filter($statuses, $match)));
 
@@ -276,6 +273,19 @@ class RedmineService
         }
 
         return $ids;
+    }
+
+    /**
+     * Daftar status Redmine, di-cache 1 jam (hampir tidak pernah berubah) agar sync tiap menit
+     * dan perintah bot tidak memanggil /issue_statuses.json berulang-ulang.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function issueStatuses(PendingRequest $client): array
+    {
+        $key = 'redmine.issue_statuses.'.md5((string) Setting::get('redmine_base_url'));
+
+        return Cache::remember($key, 3600, fn () => $this->get($client, '/issue_statuses.json')['issue_statuses'] ?? []);
     }
 
     private function client(?int $timeout = null): PendingRequest
